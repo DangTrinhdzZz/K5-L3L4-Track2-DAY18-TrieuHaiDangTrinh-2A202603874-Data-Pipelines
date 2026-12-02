@@ -1,0 +1,38 @@
+{
+  "source_commit": "6320b1550ab8d6cfb1651e06552744ab7fc76b0d",
+  "environment": {"python": "3.14.6", "pytest": "8.4.2", "interpreter": ".venv\\Scripts\\python.exe"},
+  "cp1": {
+    "batch_shipment_ids": ["LX-1001", "LX-1002", "LX-1003", "LX-1004", "LX-1005", "LX-1006", "LX-1007", "LX-1008", "LX-HOP-001"],
+    "batch_row_count": 9,
+    "batch_saw_delete": false,
+    "batch_saw_intermediate_failed": false,
+    "deleted_shipment_id": "LX-DEL-001",
+    "cdc_delete_event_count": 1,
+    "cdc_delete_lsn": 14,
+    "tombstone_event_count": 1,
+    "cdc_hop_statuses": ["IN_TRANSIT", "DELIVERY_FAILED", "COD_COLLECTED"]
+  },
+  "cp2": {
+    "successful_transaction": {"returned": true, "shipment_rows": 1, "outbox_rows": 1, "event_id": "evt-1", "aggregate_id": "EVID-01"},
+    "failed_transaction": {"exception": "RuntimeError", "message": "simulated failure after order insert", "shipment_rows_after": 0, "outbox_rows_after": 0},
+    "routing": {"topic": "logix.outbox.event.Shipment", "key": "EVID-01", "partition": 3, "offsets": [0, 1, 2], "same_key_same_partition": true}
+  },
+  "cp3": {
+    "golden": {"rows": 5, "total_cod_vnd": 2650000, "sha256": "f5f296713454475e004e49ab7498628792136ceb80a7d33386b326610398fa56"},
+    "merge_crash_replay": {"rows": 5, "total_cod_vnd": 2650000, "sha256": "f5f296713454475e004e49ab7498628792136ceb80a7d33386b326610398fa56"},
+    "append_baseline": {"rows": 12, "total_cod_vnd": 7850000, "sha256": "36500a95a427a657bf933683aac3d732066c0058c726718eccfc95d3eb9b17a9"},
+    "append_crash_replay": {"rows": 16, "total_cod_vnd": 10900000, "sha256": "dee53df504e0ee3aac0a9cf1693b59cbd8e6546148a0b3c4fa2dfb324e94b65b"},
+    "merge_matches_golden": true,
+    "append_corrupted": true,
+    "replay_extra_rows": 4,
+    "crash_after_n": 4
+  },
+  "cp4": {"noise_writes": 12, "threshold_bytes": 32768, "lag_while_paused_bytes": 50918, "alert_triggered": true, "lag_after_heartbeat_bytes": 0, "retained_wal_after_drop_bytes": 0},
+  "cp5": [
+    {"schema": "v1_baseline", "compatible": true, "registered_version": 1, "latest_version": 1},
+    {"schema": "v2_additive_with_default", "compatible": true, "registered_version": 2, "latest_version": 2},
+    {"schema": "v3_breaking_required_no_default", "compatible": false, "registered_version": null, "breaking_fields": ["customs_clearance_code"], "reason": "new required field has no default", "latest_version": 2},
+    {"schema": "v4_breaking_type_change", "compatible": false, "registered_version": null, "breaking_fields": ["cod_amount_vnd"], "reason": "field changed type from int to string", "latest_version": 2}
+  ],
+  "verification": {"all_tests": "33 passed", "core": "10 passed", "edge_frozen": "18 passed", "content_scope": "5 passed", "frozen": "17/17"}
+}
